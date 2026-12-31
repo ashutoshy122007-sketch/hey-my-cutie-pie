@@ -1045,7 +1045,7 @@ h2{
     <h3 id="pvTitle">Privacy — kya hota hai, kya nahi 💙</h3>
     <ul>
       <li id="trackingStatus">Tracking is OFF: your answer is not sent to the owner.</li>
-      <li><strong>If tracking is enabled:</strong> only your first YES/NO answer, its timestamp, and a random browser ID are sent. No page visits are tracked.</li>
+      <li><strong>If tracking is enabled:</strong> every YES/NO button click, its timestamp, and a random browser ID are sent. No page visits are tracked.</li>
       <li><strong>Stored response does not include:</strong> your name, phone number, exact location, contacts, or password.</li>
       <li><strong>Kuch automatic nahi:</strong> koi email, message ya notification is site se kabhi nahi jata.</li>
     </ul>
@@ -1092,10 +1092,10 @@ h2{
   var herName = CONFIG.herName || 'Cutie Pie';
   function updateTrackingNotice(active){
     $('#answerDisclosure').textContent = active
-      ? '🔒 Tracking is on: your first YES/NO answer will be sent to the site owner'
+      ? '🔒 Tracking is on: every YES/NO button click is sent to the site owner'
       : '🔒 Tracking is off: your answer is not saved';
     $('#trackingStatus').textContent = active
-      ? 'Tracking is ON: the first YES/NO answer is sent to the owner when submitted.'
+      ? 'Tracking is ON: every YES/NO button click is sent to the owner when submitted.'
       : 'Tracking is OFF: your answer is not sent to the owner.';
   }
   updateTrackingNotice(false);
@@ -1830,23 +1830,23 @@ h2{
     }catch(e){ return uuid(); }
   }
   function sendResponse(choice){
-    if (!db) return;
-    try{
-      if (localStorage.getItem('ab_res')) return;
-    }catch(e){}
+    if (choice !== 'YES' && choice !== 'NO'){
+      console.error('[diary] invalid answer choice; response not saved.');
+      return;
+    }
+    if (!db){
+      console.error('[diary] tracking is not ready; response not saved.');
+      toast('Your answer could not be saved. Please check the connection.');
+      return;
+    }
     db.from('responses').insert({
       response: choice, session_id: storedId('ab_session')
     }).then(function(res){
       if (res && res.error){
-        if (res.error.code === '23505'){
-          try{ localStorage.setItem('ab_res', choice); }catch(e){}
-          return;
-        }
         console.error('[diary] response not saved:', res.error.message);
         toast('Your answer could not be saved. Please check the connection.');
         return;
       }
-      try{ localStorage.setItem('ab_res', choice); }catch(e){}
       toast('Your answer was recorded.');
     }).catch(function(e){
       console.error('[diary] response could not be saved:', e);
